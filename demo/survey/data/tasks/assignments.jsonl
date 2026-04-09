@@ -1,0 +1,3 @@
+{"instance_id": 1, "reports": ["SQA-3", "SQA-2", "SQA-4", "SQA-5"], "annotators": ["tester-1"], "question": "Read 4 Reports and answer questions"}
+{"instance_id": 1, "reports": ["SQA-3", "SQA-2", "SQA-4", "SQA-5"], "annotators": ["IntentTester-1"], "question": "Read 4 Reports and answer questions"}
+{"instance_id": 2, "reports": ["Intent-3", "Intent-2", "Intent-4", "Intent-5"], "annotators": ["IntentTester-2"], "question": "Read 4 Reports and answer questions"}

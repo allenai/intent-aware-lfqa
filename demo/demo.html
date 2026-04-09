@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intent-Aware Scientific QA — ScholarQA Demo</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:           #f5f6f8;
+    --surface:      #ffffff;
+    --border:       #e2e5ea;
+    --text:         #1a1d23;
+    --text-muted:   #6b7280;
+    --accent:       #2563eb;
+    --accent-light: #eff6ff;
+    --accent-mid:   #bfdbfe;
+
+    /* intent colours */
+    --tldr-bg:      #fffbeb;
+    --tldr-border:  #f59e0b;
+    --tldr-label:   #b45309;
+
+    --bpit-bg:      #eff6ff;
+    --bpit-border:  #93c5fd;
+    --bpit-label:   #1d4ed8;
+
+    --bcit-bg:      #f0fdf4;
+    --bcit-border:  #86efac;
+    --bcit-label:   #15803d;
+    --bcit-text:    #166534;
+
+    --shadow-sm:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    --shadow:       0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.05);
+    --radius:       10px;
+    --radius-sm:    6px;
+  }
+
+  html { font-size: 15px; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .topbar-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 58px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+  }
+
+  .topbar-title {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--accent);
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+
+  .topbar-title span {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .question-selector-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .question-selector-wrap label {
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  #question-select {
+    flex: 1;
+    font-family: system-ui, sans-serif;
+    font-size: 0.875rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #question-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  }
+
+  .q-counter {
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* ── Header banner ── */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+    color: #fff;
+    padding: 36px 24px 30px;
+  }
+
+  .hero-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .hero h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    opacity: 0.8;
+    font-weight: 400;
+  }
+
+  .hero p {
+    font-size: 0.9rem;
+    opacity: 0.85;
+    max-width: 780px;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+  }
+
+  .column-labels {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 16px 24px 0;
+  }
+
+  .col-label {
+    padding: 10px 16px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    font-family: system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .col-label-baseline {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    color: #374151;
+  }
+
+  .col-label-intent {
+    background: #eff6ff;
+    border: 1px solid var(--accent-mid);
+    border-bottom: none;
+    color: var(--accent);
+  }
+
+  .col-label-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-baseline { background: #9ca3af; }
+  .dot-intent   { background: var(--accent); }
+
+  .col-label-desc {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ── Question box ── */
+  .question-box {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 2px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .question-icon {
+    width: 30px; height: 30px;
+    background: var(--accent-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    margin-top: 1px;
+  }
+
+  .question-label {
+    font-family: system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.45;
+    font-family: system-ui, sans-serif;
+  }
+
+  /* ── Panel cards ── */
+  .panel {
+    background: var(--surface);
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .panel-baseline { border: 1px solid var(--border); border-top: none; }
+  .panel-intent   { border: 1px solid var(--accent-mid); border-top: none; }
+
+  .panel-body {
+    padding: 24px 26px;
+    overflow-y: auto;
+  }
+
+  /* ── Section rendering ── */
+  .section-block {
+    margin-bottom: 32px;
+  }
+
+  .section-block:last-child { margin-bottom: 0; }
+
+  .section-title {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    padding-bottom: 7px;
+    border-bottom: 2px solid var(--accent-light);
+    letter-spacing: -0.01em;
+  }
+
+  /* Baseline TLDR (from field) */
+  .tldr-box {
+    background: var(--tldr-bg);
+    border-left: 4px solid var(--tldr-border);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .tldr-badge {
+    display: inline-block;
+    background: var(--tldr-border);
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-right: 7px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+
+  .section-text {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: #374151;
+  }
+
+  .section-text p {
+    margin-bottom: 12px;
+  }
+
+  .section-text p:last-child { margin-bottom: 0; }
+
+  /* ── Intent annotations ── */
+
+  /* Paragraph intent block */
+  .bpit-block {
+    background: var(--bpit-bg);
+    border-left: 4px solid var(--bpit-border);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 9px 13px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: #1e3a8a;
+    font-family: system-ui, sans-serif;
+    font-style: italic;
+  }
+
+  .bpit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent);
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-right: 7px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    font-style: normal;
+  }
+
+  .bpit-label-text {
+    background: rgba(255,255,255,0.25);
+    border-radius: 2px;
+    padding: 0 4px;
+  }
+
+  /* Citation intent inline */
+  .bcit-inline {
+    background: var(--bcit-bg);
+    border: 1px solid var(--bcit-border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.8rem;
+    color: var(--bcit-text);
+    font-family: system-ui, sans-serif;
+    font-style: italic;
+    display: inline;
+    line-height: inherit;
+    cursor: default;
+    white-space: nowrap;
+  }
+
+  .bcit-badge {
+    display: inline-block;
+    background: #15803d;
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    padding: 1px 5px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    font-style: normal;
+  }
+
+  /* tooltip for bcit on hover */
+  .bcit-wrapper {
+    position: relative;
+    display: inline;
+  }
+
+  .bcit-tooltip {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    z-index: 200;
+    background: #1f2937;
+    color: #f9fafb;
+    font-family: system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-style: normal;
+    line-height: 1.5;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    width: max-content;
+    max-width: 300px;
+    white-space: normal;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    transition: opacity 0.15s, visibility 0.15s;
+  }
+
+  .bcit-wrapper:hover .bcit-tooltip {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .bcit-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 12px;
+    border: 5px solid transparent;
+    border-top-color: #1f2937;
+  }
+
+  /* ── Loading / error states ── */
+  .state-overlay {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    gap: 14px;
+    font-family: system-ui, sans-serif;
+    color: var(--text-muted);
+  }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-icon { font-size: 2rem; }
+  .error-msg  { font-size: 0.9rem; text-align: center; max-width: 500px; }
+  .error-hint { font-size: 0.8rem; color: #9ca3af; text-align: center; font-family: monospace; }
+
+  /* ── Legend ── */
+  .legend {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 0 6px;
+    align-items: center;
+  }
+
+  .legend-label {
+    font-family: system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: system-ui, sans-serif;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .legend-swatch {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .sw-tldr  { background: var(--tldr-bg);  border: 2px solid var(--tldr-border); }
+  .sw-bpit  { background: var(--bpit-bg);  border: 2px solid var(--bpit-border); }
+  .sw-bcit  { background: var(--bcit-bg);  border: 2px solid var(--bcit-border); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .panels          { grid-template-columns: 1fr; }
+    .column-labels   { grid-template-columns: 1fr; }
+    .col-label       { border-radius: var(--radius-sm); }
+    .col-label-baseline, .col-label-intent { border-bottom: 1px solid; }
+    .panel { border-radius: var(--radius); }
+    .panel-baseline { border-top: 1px solid var(--border); }
+    .panel-intent   { border-top: 1px solid var(--accent-mid); }
+    .topbar-title   { font-size: 0.875rem; }
+    .hero h1        { font-size: 1.3rem; }
+    .question-box   { flex-direction: column; gap: 6px; }
+  }
+
+  @media (max-width: 600px) {
+    .main, .hero, .column-labels { padding-left: 14px; padding-right: 14px; }
+    .topbar { padding: 0 14px; }
+    .panel-body { padding: 16px; }
+  }
+
+  /* ── Misc utility ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  .model-tag {
+    display: none; /* hide <Model ...> artifacts in baseline */
+  }
+</style>
+</head>
+<body>
+
+<!-- Sticky top bar with question selector -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-title">ScholarQA <span>/ Intent Demo</span></div>
+    <div class="question-selector-wrap">
+      <label for="question-select">Question</label>
+      <select id="question-select" disabled>
+        <option>Loading...</option>
+      </select>
+    </div>
+    <div class="q-counter" id="q-counter"></div>
+  </div>
+</div>
+
+<!-- Hero header -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Intent-Aware Scientific Question Answering <em>— ScholarQA</em></h1>
+    <p>
+      Side-by-side comparison of standard ScholarQA output versus our
+      <strong>intent-aware</strong> variant, which augments each response with
+      paragraph-level and citation-level rhetorical intent signals.
+      Select a question above to explore the 100 examples.
+    </p>
+  </div>
+</div>
+
+<!-- Column labels -->
+<div class="column-labels" id="column-labels" style="display:none">
+  <div class="col-label col-label-baseline">
+    <span class="col-label-dot dot-baseline"></span>
+    Baseline
+    <span class="col-label-desc">— Standard ScholarQA (no intent signals)</span>
+  </div>
+  <div class="col-label col-label-intent">
+    <span class="col-label-dot dot-intent"></span>
+    Intent-Aware
+    <span class="col-label-desc">— ScholarQA + rhetorical intent annotations (our method)</span>
+  </div>
+</div>
+
+<!-- Main content -->
+<div class="main">
+  <div class="panels" id="panels">
+    <!-- Loading state -->
+    <div class="state-overlay" id="loading-state">
+      <div class="spinner"></div>
+      <div>Loading question data…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ─── State ───────────────────────────────────────────────────────────────
+  let baselineData = null;
+  let intentData   = null;
+  let currentIdx   = 0;
+
+  // ─── DOM refs ────────────────────────────────────────────────────────────
+  const panelsEl      = document.getElementById('panels');
+  const selectEl      = document.getElementById('question-select');
+  const counterEl     = document.getElementById('q-counter');
+  const columnLabels  = document.getElementById('column-labels');
+
+  // ─── Utilities ───────────────────────────────────────────────────────────
+
+  /** Escape HTML special chars */
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /** Strip <Model ...> artifacts from baseline text */
+  function stripModelTags(text) {
+    return text.replace(/<Model[^>]*>/g, '');
+  }
+
+  // ─── Baseline renderer ───────────────────────────────────────────────────
+
+  function renderBaselineSection(section) {
+    const container = document.createElement('div');
+    container.className = 'section-block';
+
+    // Title
+    const titleEl = document.createElement('div');
+    titleEl.className = 'section-title';
+    titleEl.textContent = section.title || '';
+    container.appendChild(titleEl);
+
+    // TLDR field (separate from text in baseline)
+    const tldr = (section.tldr || '').trim();
+    if (tldr) {
+      const tldrBox = document.createElement('div');
+      tldrBox.className = 'tldr-box';
+      tldrBox.innerHTML = '<span class="tldr-badge">TL;DR</span>' + esc(tldr);
+      container.appendChild(tldrBox);
+    }
+
+    // Body text
+    const rawText = stripModelTags(section.text || '').trim();
+    if (rawText) {
+      const textEl = document.createElement('div');
+      textEl.className = 'section-text';
+      // Split on double newlines for paragraphs, or just wrap single block
+      const paras = rawText.split(/\n{2,}/);
+      textEl.innerHTML = paras
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map(p => '<p>' + esc(p) + '</p>')
+        .join('');
+      container.appendChild(textEl);
+    }
+
+    return container;
+  }
+
+  function renderBaselinePanel(item) {
+    const panel = document.createElement('div');
+    panel.className = 'panel panel-baseline';
+
+    const body = document.createElement('div');
+    body.className = 'panel-body';
+
+    const sections = (item.response && item.response.sections) || [];
+    sections.forEach((sec, i) => {
+      if (i > 0) {
+        body.appendChild(document.createElement('hr'));
+        body.lastChild.className = 'section-divider';
+      }
+      body.appendChild(renderBaselineSection(sec));
+    });
+
+    panel.appendChild(body);
+    return panel;
+  }
+
+  // ─── Intent renderer ─────────────────────────────────────────────────────
+
+  /**
+   * Parse intent-annotated text into an array of token objects:
+   *   { type: 'text', value }
+   *   { type: 'tldr', value }
+   *   { type: 'bpit', label, explanation }
+   *   { type: 'bcit', label, explanation, citation }
+   */
+  function parseIntentText(raw) {
+    const tokens = [];
+    let remaining = raw;
+
+    // First, extract leading TLDR line
+    const tldrMatch = remaining.match(/^TLDR;\s*([\s\S]*?)(?=\n\n|$)/);
+    if (tldrMatch) {
+      tokens.push({ type: 'tldr', value: tldrMatch[1].trim() });
+      remaining = remaining.slice(tldrMatch[0].length).replace(/^\n+/, '');
+    }
+
+    // Now parse the rest character-by-character via regex splitting
+    // Tags: <bpit>...<epit>  and  <bcit>...<ecit> [citation]
+    // We process in order of occurrence
+    const tagRe = /<bpit>([\s\S]*?)<epit>|<bcit>([\s\S]*?)<ecit>([\s\S]*?)(?=<bcit>|<bpit>|$)/g;
+
+    let lastIndex = 0;
+    let match;
+
+    while ((match = tagRe.exec(remaining)) !== null) {
+      // Text before this match
+      const before = remaining.slice(lastIndex, match.index);
+      if (before.trim()) {
+        tokens.push({ type: 'text', value: before });
+      }
+
+      if (match[1] !== undefined) {
+        // bpit block: <bpit>[Label]: explanation <epit>
+        const inner = match[1].trim();
+        const labelMatch = inner.match(/^\[([^\]]+)\]:\s*([\s\S]*)/);
+        if (labelMatch) {
+          tokens.push({ type: 'bpit', label: labelMatch[1].trim(), explanation: labelMatch[2].trim() });
+        } else {
+          tokens.push({ type: 'bpit', label: 'INTENT', explanation: inner });
+        }
+      } else if (match[2] !== undefined) {
+        // bcit inline: <bcit>[Label]: explanation <ecit> [citation]
+        const inner      = match[2].trim();
+        const afterEcit  = (match[3] || '').trim();
+        const labelMatch = inner.match(/^\[([^\]]+)\]:\s*([\s\S]*)/);
+        const label       = labelMatch ? labelMatch[1].trim() : 'CITE';
+        const explanation = labelMatch ? labelMatch[2].trim() : inner;
+        // The citation key is whatever follows <ecit> before the next tag
+        // Typically " [1]" or " (Author, 2020)"
+        const citMatch = afterEcit.match(/^(\s*(?:\[[^\]]+\]|\([^)]+\)))/);
+        const citation  = citMatch ? citMatch[1].trim() : '';
+        const textAfter = citMatch ? afterEcit.slice(citMatch[0].length) : afterEcit;
+        tokens.push({ type: 'bcit', label, explanation, citation });
+        if (textAfter.trim()) {
+          tokens.push({ type: 'text', value: textAfter });
+        }
+      }
+
+      lastIndex = tagRe.lastIndex;
+    }
+
+    // Remaining text after last match
+    const tail = remaining.slice(lastIndex);
+    if (tail.trim()) {
+      tokens.push({ type: 'text', value: tail });
+    }
+
+    return tokens;
+  }
+
+  /**
+   * Render a token list into a document fragment / container element.
+   * Text tokens are split into paragraphs; bpit comes before its paragraph;
+   * bcit tokens are rendered inline.
+   */
+  function tokensToDOM(tokens) {
+    const frag = document.createDocumentFragment();
+
+    // We need to interleave bpit annotations with the paragraphs that follow.
+    // Strategy: accumulate text segments; when we encounter a bpit, flush text
+    // then emit the bpit block; bcit tokens are rendered inline within text.
+
+    let pendingBpit = null; // bpit annotation waiting to be attached to next para
+
+    function flushBpit() {
+      if (!pendingBpit) return;
+      const box = document.createElement('div');
+      box.className = 'bpit-block';
+      box.innerHTML =
+        '<span class="bpit-badge">Para intent <span class="bpit-label-text">'
+        + esc(pendingBpit.label) + '</span></span>'
+        + esc(pendingBpit.explanation);
+      frag.appendChild(box);
+      pendingBpit = null;
+    }
+
+    // We'll build a "current paragraph" accumulator that can contain
+    // text nodes and bcit spans.
+    let currentParaNodes = []; // array of Node or html strings
+
+    function flushPara() {
+      if (currentParaNodes.length === 0) return;
+      flushBpit();
+      const p = document.createElement('p');
+      currentParaNodes.forEach(node => {
+        if (typeof node === 'string') {
+          p.insertAdjacentHTML('beforeend', node);
+        } else {
+          p.appendChild(node);
+        }
+      });
+      const wrapper = document.createElement('div');
+      wrapper.className = 'section-text';
+      wrapper.appendChild(p);
+      frag.appendChild(wrapper);
+      currentParaNodes = [];
+    }
+
+    tokens.forEach(tok => {
+      if (tok.type === 'tldr') {
+        // Flush any pending content first
+        flushPara();
+        const box = document.createElement('div');
+        box.className = 'tldr-box';
+        box.innerHTML = '<span class="tldr-badge">TL;DR</span>' + esc(tok.value);
+        frag.appendChild(box);
+      }
+      else if (tok.type === 'bpit') {
+        // Flush current paragraph, then queue this bpit
+        flushPara();
+        pendingBpit = tok;
+      }
+      else if (tok.type === 'bcit') {
+        // Inline element — build tooltip wrapper
+        const wrapper = document.createElement('span');
+        wrapper.className = 'bcit-wrapper';
+
+        const span = document.createElement('span');
+        span.className = 'bcit-inline';
+        span.innerHTML = '<span class="bcit-badge">' + esc(tok.label) + '</span>';
+        if (tok.citation) {
+          span.appendChild(document.createTextNode(tok.citation));
+        }
+
+        const tip = document.createElement('span');
+        tip.className = 'bcit-tooltip';
+        tip.textContent = tok.explanation;
+
+        wrapper.appendChild(span);
+        wrapper.appendChild(tip);
+        currentParaNodes.push(wrapper);
+      }
+      else if (tok.type === 'text') {
+        // Split into paragraphs on double newlines
+        const value = tok.value;
+        const parts = value.split(/\n{2,}/);
+        parts.forEach((part, pi) => {
+          const trimmed = part.trim();
+          if (!trimmed) return;
+          // Sub-split on single newlines for inline line breaks,
+          // but keep them within the same paragraph
+          const lines = trimmed.split('\n');
+          const htmlPart = lines.map(l => esc(l)).join('<br>');
+
+          if (pi === 0) {
+            // Append to current para
+            currentParaNodes.push(htmlPart + ' ');
+          } else {
+            // New paragraph boundary: flush current
+            flushPara();
+            currentParaNodes.push(htmlPart + ' ');
+          }
+        });
+      }
+    });
+
+    // Final flush
+    flushPara();
+    flushBpit();
+
+    return frag;
+  }
+
+  function renderIntentSection(section) {
+    const container = document.createElement('div');
+    container.className = 'section-block';
+
+    // Title
+    const titleEl = document.createElement('div');
+    titleEl.className = 'section-title';
+    titleEl.textContent = section.title || '';
+    container.appendChild(titleEl);
+
+    // Parse and render text
+    const raw = (section.text || '').trim();
+    if (raw) {
+      const tokens = parseIntentText(raw);
+      const rendered = tokensToDOM(tokens);
+      container.appendChild(rendered);
+    }
+
+    return container;
+  }
+
+  function renderIntentPanel(item) {
+    const panel = document.createElement('div');
+    panel.className = 'panel panel-intent';
+
+    const body = document.createElement('div');
+    body.className = 'panel-body';
+
+    const sections = (item.response && item.response.sections) || [];
+    sections.forEach((sec, i) => {
+      if (i > 0) {
+        body.appendChild(document.createElement('hr'));
+        body.lastChild.className = 'section-divider';
+      }
+      body.appendChild(renderIntentSection(sec));
+    });
+
+    panel.appendChild(body);
+    return panel;
+  }
+
+  // ─── Render a question pair ───────────────────────────────────────────────
+
+  function renderQuestion(idx) {
+    currentIdx = idx;
+
+    const bItem = baselineData[idx];
+    const iItem = intentData[idx];
+
+    // Clear panels
+    panelsEl.innerHTML = '';
+
+    // Question box (using intent question as canonical, or baseline)
+    const question = (bItem && bItem.question) || (iItem && iItem.question) || '—';
+
+    const qBox = document.createElement('div');
+    qBox.className = 'question-box';
+    qBox.innerHTML =
+      '<div class="question-icon">?</div>'
+      + '<div>'
+      + '<div class="question-label">Research Question ' + (idx + 1) + ' of ' + baselineData.length + '</div>'
+      + '<div class="question-text">' + esc(question) + '</div>'
+      + '</div>';
+    panelsEl.appendChild(qBox);
+
+    // Legend
+    const legend = document.createElement('div');
+    legend.className = 'legend';
+    legend.innerHTML =
+      '<span class="legend-label">Intent legend:</span>'
+      + '<span class="legend-item"><span class="legend-swatch sw-tldr"></span>TL;DR — section summary</span>'
+      + '<span class="legend-item"><span class="legend-swatch sw-bpit"></span>Para intent — paragraph-level rhetorical role</span>'
+      + '<span class="legend-item"><span class="legend-swatch sw-bcit"></span>Cite intent — citation-level intent (hover for detail)</span>';
+    panelsEl.appendChild(legend);
+
+    // Baseline panel
+    if (bItem) {
+      panelsEl.appendChild(renderBaselinePanel(bItem));
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'panel panel-baseline';
+      empty.innerHTML = '<div class="panel-body" style="color:var(--text-muted);font-family:system-ui;font-size:.875rem">No baseline entry for this index.</div>';
+      panelsEl.appendChild(empty);
+    }
+
+    // Intent panel
+    if (iItem) {
+      panelsEl.appendChild(renderIntentPanel(iItem));
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'panel panel-intent';
+      empty.innerHTML = '<div class="panel-body" style="color:var(--text-muted);font-family:system-ui;font-size:.875rem">No intent entry for this index.</div>';
+      panelsEl.appendChild(empty);
+    }
+
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ─── Populate selector ───────────────────────────────────────────────────
+
+  function populateSelector() {
+    selectEl.innerHTML = '';
+    const n = Math.max(baselineData.length, intentData.length);
+    for (let i = 0; i < n; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      // Use baseline question as label; fall back to intent question
+      const q = (baselineData[i] && baselineData[i].question)
+              || (intentData[i]  && intentData[i].question)
+              || '(no question)';
+      const label = q.length > 90 ? q.slice(0, 88) + '…' : q;
+      opt.textContent = (i + 1) + '. ' + label;
+      selectEl.appendChild(opt);
+    }
+    selectEl.disabled = false;
+    counterEl.textContent = n + ' questions';
+  }
+
+  // ─── Error state ─────────────────────────────────────────────────────────
+
+  function showError(msg, hint) {
+    panelsEl.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'state-overlay';
+    div.innerHTML =
+      '<div class="error-icon">&#9888;</div>'
+      + '<div class="error-msg">' + esc(msg) + '</div>'
+      + (hint ? '<div class="error-hint">' + esc(hint) + '</div>' : '');
+    panelsEl.appendChild(div);
+  }
+
+  // ─── Load data ───────────────────────────────────────────────────────────
+
+  async function loadData() {
+    try {
+      const [bRes, iRes] = await Promise.all([
+        fetch('baseline_reports.json'),
+        fetch('intent_reports.json')
+      ]);
+
+      if (!bRes.ok) throw new Error('Could not fetch baseline_reports.json (HTTP ' + bRes.status + ')');
+      if (!iRes.ok) throw new Error('Could not fetch intent_reports.json (HTTP ' + iRes.status + ')');
+
+      baselineData = await bRes.json();
+      intentData   = await iRes.json();
+
+      if (!Array.isArray(baselineData)) throw new Error('baseline_reports.json is not a JSON array');
+      if (!Array.isArray(intentData))   throw new Error('intent_reports.json is not a JSON array');
+
+      populateSelector();
+      columnLabels.style.display = '';
+      renderQuestion(0);
+
+    } catch (err) {
+      console.error(err);
+      showError(
+        'Failed to load data: ' + err.message,
+        'Make sure baseline_reports.json and intent_reports.json are in the same directory as this HTML file, '
+        + 'and that you are serving it via a local HTTP server (e.g. python3 -m http.server 8000).'
+      );
+      selectEl.disabled = true;
+      selectEl.innerHTML = '<option>Error</option>';
+    }
+  }
+
+  // ─── Events ──────────────────────────────────────────────────────────────
+
+  selectEl.addEventListener('change', function () {
+    const idx = parseInt(this.value, 10);
+    if (!isNaN(idx)) renderQuestion(idx);
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function (e) {
+    if (!baselineData) return;
+    const n = Math.max(baselineData.length, intentData.length);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      const next = (currentIdx + 1) % n;
+      selectEl.value = next;
+      renderQuestion(next);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      const prev = (currentIdx - 1 + n) % n;
+      selectEl.value = prev;
+      renderQuestion(prev);
+    }
+  });
+
+  // ─── Boot ────────────────────────────────────────────────────────────────
+  loadData();
+
+}());
+</script>
+</body>
+</html>
