@@ -514,12 +514,6 @@ If you need help running evaluation on any of these benchmarks, or have question
 
 ---
 
-## License
-
-*(coming soon)*
-
----
-
 ## Citation
 
 If you use this work, please cite:
