@@ -386,7 +386,7 @@ python sft/sft_data_synthesis.py
 
 ### Step 3 — Fine-tune with open-instruct
 
-We use [open-instruct](https://github.com/allenai/open-instruct) for supervised fine-tuning. Example commands for all four variants:
+We use [open-instruct](https://github.com/allenai/open-instruct) for supervised fine-tuning. The commands below train on the released HuggingFace datasets (see [Model & Dataset Variants](#model--dataset-variants)), so Steps 1–2 are only needed if you want to regenerate the training data yourself. Example commands for all four variants:
 
 ```bash
 bash sft/sft_commands.sh

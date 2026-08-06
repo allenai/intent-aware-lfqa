@@ -4,12 +4,10 @@ httpx
 pydantic==2.*
 python-json-logger==2.0.4
 uvicorn[standard]
-pandas
 jsonlines
 backoff
 nltk
 numpy
-pandas
 requests
 bs4
 fuzzy-match
