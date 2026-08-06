@@ -8,6 +8,7 @@
 
 ## News
 
+- **August 6, 2026** — SFT datasets and model checkpoints released in the [intent-aware-lfqa HuggingFace collection](https://huggingface.co/collections/allenai/intent-aware-lfqa).
 - **March 14, 2026** — Initial commit.
 
 ---
@@ -254,8 +255,8 @@ python rerank_intent.py   # edits args at the bottom of the script
 
 ```bash
 # 1. Clone this repo
-git clone https://github.com/allenai/intent-aware-sqa
-cd intent-aware-sqa
+git clone https://github.com/allenai/intent-aware-lfqa
+cd intent-aware-lfqa
 
 # 2. Install dependencies
 pip install -r requirements.txt
@@ -391,14 +392,21 @@ bash sft/sft_commands.sh
 
 ### Model & Dataset Variants
 
-Four model variants corresponding to the four intent configurations:
+Four SFT variants corresponding to the four intent configurations:
 
-| Variant | HuggingFace Dataset | HuggingFace Model |
-|---------|--------------------|--------------------|
-| Baseline | *(coming soon)* | *(coming soon)* |
-| Explicit | *(coming soon)* | *(coming soon)* |
-| Implicit | *(coming soon)* | *(coming soon)* |
-| Multiview | *(coming soon)* | *(coming soon)* |
+- **Baseline** — plain ScholarQA output, no intent tags
+- **Explicit** — explicit `<bpit>`/`<bcit>` intent annotations in the output
+- **Implicit** — intent baked into the writing style (no visible tags)
+- **Multiview** — multi-view intent (combined citation + paragraph intent signals)
+
+All datasets and model checkpoints are available in the [intent-aware-lfqa HuggingFace collection](https://huggingface.co/collections/allenai/intent-aware-lfqa):
+
+| Variant | HuggingFace Dataset | Qwen3-4B | Qwen3-8B | Llama3-8B |
+|---------|--------------------|----------|----------|-----------|
+| Baseline | [intent-aware-lfqa-baseline](https://huggingface.co/datasets/allenai/intent-aware-lfqa-baseline) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-4b-baseline) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-8b-baseline) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-llama3-8b-baseline) |
+| Explicit | [intent-aware-lfqa-intent-explicit](https://huggingface.co/datasets/allenai/intent-aware-lfqa-intent-explicit) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-4b-intent-explicit) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-8b-intent-explicit) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-llama3-8b-intent-explicit) |
+| Implicit | [intent-aware-lfqa-intent-implicit](https://huggingface.co/datasets/allenai/intent-aware-lfqa-intent-implicit) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-4b-intent-implicit) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-8b-intent-implicit) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-llama3-8b-intent-implicit) |
+| Multiview | [intent-aware-lfqa-multiview](https://huggingface.co/datasets/allenai/intent-aware-lfqa-multiview) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-4b-multiview) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-qwen3-8b-multiview) | [checkpoint](https://huggingface.co/allenai/intent-aware-lfqa-llama3-8b-multiview) |
 
 ---
 
@@ -448,7 +456,7 @@ streamlit run app.py
 ## Code Overview
 
 ```
-intent-aware-sqa/
+intent-aware-lfqa/
 │
 ├── scholarqa/                  # Core ScholarQA library
 │   ├── scholar_qa.py           # Main pipeline entry point
