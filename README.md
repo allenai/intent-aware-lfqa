@@ -374,6 +374,8 @@ Requires:
 - `data/sft/traces/` — cached retrieval traces
 - `data/sft/query_mapping.json` — maps query → trace file ID
 
+If you need the training queries and query mapping, please contact the original author (**xinranz3 [at] andrew [dot] cmu [dot] edu**).
+
 ### Step 2 — Convert to Chat Format
 
 Convert annotated outputs to the open-instruct JSONL format:
